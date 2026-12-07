@@ -1,0 +1,9 @@
+TRENINGS CUP – GitHub Pages
+
+1. Pakk ut ZIP-filen. Opprett en mappe kalt treningscup i GitHub-repositoriet henrikl89.github.io, eller bruk roten dersom du vil erstatte den eksisterende forsiden. Legg alle nettsidefilene (index.html, sw.js, manifest.webmanifest og ikonene) i samme mappe.
+2. Commit endringene. Under Settings > Pages: velg Deploy from a branch, riktig branch (ofte main) og / (root) dersom dette ikke allerede er satt opp.
+3. Åpne https://henrikl89.github.io/treningscup/ hvis du la filene i treningscup-mappen.
+4. Velg Spillere > Importer spillerliste, og velg den separate spillerliste-privat.json fra mobilen. IKKE last opp denne eller sikkerhetskopier til GitHub.
+5. Velg dagens spillere > Lag > Trekk lag > Kamper > Opprett kampoppsett. Registrer hendelser og avslutt kamper for å oppdatere tabellen.
+
+Data lagres i lokal nettleserlagring på den enheten du bruker. Ingen server, brukerkonto eller deling i sanntid. Eksporter sikkerhetskopi under tannhjulet. En installert/offline nettapp må først åpnes på nett. Legg til på startskjerm via nettleserens meny dersom ønskelig. Ved fremtidige oppdateringer av nettsiden bør cache-versjonen i sw.js oppdateres.
