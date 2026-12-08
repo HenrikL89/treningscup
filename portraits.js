@@ -3,5 +3,5 @@ const TC_PORTRAITS = {"adam-honningdal": "profilbilder/adam-honningdal.webp", "a
 function portraitKey(name){return String(name||'').toLowerCase().replace(/ø/g,'o').replace(/æ/g,'ae').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
 function playerPortrait(name,large=false){
  const key=portraitKey(name),url=Object.prototype.hasOwnProperty.call(TC_PORTRAITS,key)?TC_PORTRAITS[key]:null;
- return `<span class="avatar player-portrait${large?' portrait-large':''}" aria-hidden="true"><span>${esc(initials(String(name||'?')))}</span>${url?`<img src="${url}?v=4.5" alt="" ${large?'':'loading="lazy"'} decoding="async" onerror="this.remove()">`:''}</span>`;
+ return `<span class="avatar player-portrait${large?' portrait-large':''}" aria-hidden="true"><span>${esc(initials(String(name||'?')))}</span>${url?`<img src="${url}?v=4.5.1" alt="" ${large?'':'loading="lazy"'} decoding="async" onerror="this.remove()">`:''}</span>`;
 }
