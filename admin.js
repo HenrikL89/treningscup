@@ -1,7 +1,7 @@
-/* HSK Arena 4.6: UI reflects server permissions. SQL trigger is authoritative. */
+/* HSK Arena 4.6.1: UI reflects server permissions. SQL trigger is authoritative. */
 let accessKnown=false, adminExpires=0, playerFrozen=true, adminSigningIn=false;
-const adminActions=new Set(['balanced-draw','keeper-setup','add-player','edit-player','delete-player','all','none','count','draw','add-missing','rename-team','schedule','delete-schedule','reopen','delete-session','new','export','spond','import-backup','share-cup']);
-const gameActions=new Set(['toggle-clock','reset-clock','finish','event','score-edit','remove-event']);
+const adminActions=new Set(['balanced-draw','keeper-setup','add-player','edit-player','delete-player','all','none','count','draw','add-missing','rename-team','schedule','delete-schedule','reopen','restart-match','delete-session','new','export','spond','import-backup','share-cup']);
+const gameActions=new Set(['toggle-clock','reset-clock','finish','event','score-edit','remove-event','edit-event']);
 const adminForms=new Set(['keeper-setup-form','delete-session-form','spond-form','spond-apply','settings-form','player-form','team-form']);
 function isAdmin(){return accessKnown&&adminExpires>Date.now();}
 function mayPlay(){return accessKnown&&(isAdmin()||!playerFrozen);}
@@ -15,7 +15,7 @@ async function readAccess(epoch=syncEpoch){
 }
 function actionAllowed(act,m=match(active)){
  if(adminActions.has(act))return isAdmin();
- if(gameActions.has(act))return mayPlay()&&!!m&&(isAdmin()||m.status!=='done');
+ if(gameActions.has(act))return mayPlay()&&!!m&&(m.status!=='done'||['event','score-edit','remove-event','edit-event'].includes(act));
  return true;
 }
 function formAllowed(id){if(adminForms.has(id))return isAdmin();if(['event-form','score-form'].includes(id))return actionAllowed(id==='event-form'?'event':'score-edit');return true;}
@@ -31,7 +31,7 @@ function applyAccessUI(){
 function denied(){toast(!accessKnown?'Sikkerhetsoppsettet er ikke aktivt. Kontakt admin.':'Denne endringen er låst. Bruk admininnlogging.');}
 function adminPanel(){
  if(isAdmin()){
-  showDialog('Administratormodus',`<div class="stack"><p>Du har administratortilgang i inntil 30 minutter etter innlogging.</p><p class="notice">${playerFrozen?'Spillerne kan bare se turneringen.':'Spillerne kan registrere pågående kamper. Ferdige kamper, lag og oppsett er låst.'}</p><button class="btn primary full" id="admin-freeze">${playerFrozen?'Åpne kampregistrering for spillere':'Lås all spillerredigering'}</button><button class="btn full" id="admin-audit">Se endringslogg</button><button class="btn full ghost" id="admin-lock">Lås administratormodus</button></div>`);
+  showDialog('Administratormodus',`<div class="stack"><p>Du har administratortilgang i inntil 30 minutter etter innlogging.</p><p class="notice">${playerFrozen?'Spillerne kan bare se turneringen.':'Spillerne kan registrere og korrigere kamper. Lag, oppsett, omstart og arkiv er låst.'}</p><button class="btn primary full" id="admin-freeze">${playerFrozen?'Åpne kampregistrering for spillere':'Lås all spillerredigering'}</button><button class="btn full" id="admin-audit">Se endringslogg</button><button class="btn full ghost" id="admin-lock">Lås administratormodus</button></div>`);
   $('admin-freeze').onclick=async()=>{const next=!playerFrozen;if(!confirm(next?'Låse kampregistrering for alle spillere?':'Åpne kampregistrering for spillere?'))return;await adminCommand('tc_freeze_v46',{value:next});};
   $('admin-lock').onclick=()=>void adminCommand('tc_lock_admin_v46');
   $('admin-audit').onclick=()=>void showAudit();
