@@ -1,4 +1,4 @@
-/* HSK Arena 4.6.3: UI reflects server permissions. SQL trigger is authoritative. */
+/* HSK Arena 4.6.4: UI reflects server permissions. SQL trigger is authoritative. */
 let accessKnown=false, adminExpires=0, playerFrozen=true, adminSigningIn=false;
 const adminActions=new Set(['balanced-draw','keeper-setup','add-player','edit-player','delete-player','all','none','count','draw','add-missing','rename-team','schedule','delete-schedule','reopen','restart-match','delete-session','new','export','spond','import-backup','share-cup']);
 const gameActions=new Set(['toggle-clock','reset-clock','finish','event','score-edit','remove-event','edit-event']);
@@ -25,8 +25,8 @@ function applyAccessUI(){
  b.hidden=!ready; b.disabled=busy||!online;b.textContent=isAdmin()?'🔓 Admin':'🔒 Admin';
  info.hidden=!ready;info.textContent=!accessKnown?'Sikkerhetsoppsett mangler eller er utilgjengelig · kun visning':isAdmin()?`Admin aktiv · ${Math.max(1,Math.ceil((adminExpires-Date.now())/60000))} min igjen`:playerFrozen?'🔒 Visningsmodus · all spillerredigering er låst':'🔒 Lag og oppsett låst · spillere kan registrere kamper';
  document.querySelectorAll('#main [data-act],#sheet [data-act]').forEach(el=>protectControl(el,actionAllowed(el.dataset.act)));
- document.querySelectorAll('#main [data-player],#main [data-move],#main [data-setting],#main [data-keeper-loan],#main [data-keeper-side]').forEach(el=>protectControl(el,isAdmin()));
- document.querySelectorAll('#main [data-keeper-internal]').forEach(el=>protectControl(el,mayPlay()));
+ document.querySelectorAll('#main [data-player],#main [data-move],#main [data-setting],#main [data-keeper-side]').forEach(el=>protectControl(el,isAdmin()));
+ document.querySelectorAll('#main [data-keeper-internal],#main [data-keeper-loan]').forEach(el=>protectControl(el,mayPlay()));
  document.querySelectorAll('#sheet form').forEach(f=>{if(adminForms.has(f.id)||['event-form','score-form'].includes(f.id))f.querySelectorAll('input,select,textarea,button').forEach(el=>protectControl(el,formAllowed(f.id)));});
 }
 function denied(){toast(!accessKnown?'Sikkerhetsoppsettet er ikke aktivt. Kontakt admin.':'Denne endringen er låst. Bruk admininnlogging.');}
