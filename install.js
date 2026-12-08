@@ -29,7 +29,7 @@
         await prompt.prompt();
         const choice = await prompt.userChoice;
         if (choice.outcome === 'accepted') {
-          update('Installasjonen er bekreftet. Se etter Treningscup blant appene dine.');
+          update('Installasjonen er bekreftet. Se etter HSK Arena blant appene dine.');
         } else update('Installasjonen ble avbrutt. Du kan også installere fra nettlesermenyen.');
       } catch { update('Nettleseren kunne ikke vise installasjonsvinduet. Bruk nettlesermenyen i stedet.'); }
       finally { byId('install-button').disabled = false; }
