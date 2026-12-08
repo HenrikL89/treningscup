@@ -27,7 +27,7 @@ const TCStats = (() => {
     const players=new Map();const ensure=id=>{if(!id||typeof id!=='string')return null;if(!players.has(id))players.set(id,{g:0,a:0,k:0,w:0,cups:0,bestMatch:0,hattricks:0,clean:0});return players.get(id);};
     const eventParticipants=new Set(), cupPlayers=new Set();let missing=0;
     for(const m of matches){
-      const goals=new Map(), seen=new Set();
+      const goals=new Map(), seen=new Set();const neutral=new Set();for(const k of ['home','away']){const id=m.keepersAtPlay?.[k]?.id;if(id&&activity(m)){neutral.add(id);eventParticipants.add(id);ensure(id);if(m.status==='done'&&m[(k==='home'?'away':'home')+'Score']===0)ensure(id).clean++;}}
       for(const e of m.events){if(seen.has(e.id))continue;seen.add(e.id);if(activity(m))unique([e.player,e.assist,e.subIn]).forEach(id=>eventParticipants.add(id));if(!goal(e))continue;
         const p=ensure(e.player),a=ensure(e.assist);if(p){p.g++;goals.set(e.player,(goals.get(e.player)||0)+1);}if(a)a.a++;
       }
@@ -35,7 +35,7 @@ const TCStats = (() => {
       for(const [id,g] of goals){const p=ensure(id);p.bestMatch=Math.max(p.bestMatch,g);if(g>=3)p.hattricks++;}
       if(!m.rosterAtPlay)missing++;
       const sides=matchSides(m);
-      for(const k of ['home','away']){const other=k==='home'?'away':'home';for(const id of sides[k]){const p=ensure(id);p.k++;if(m[k+'Score']>m[other+'Score'])p.w++;if(m[other+'Score']===0)p.clean++;if(winners.some(t=>t.id===m[k]))cupPlayers.add(id);}}
+      for(const k of ['home','away']){const other=k==='home'?'away':'home';for(const id of sides[k]){if(neutral.has(id))continue;const p=ensure(id);p.k++;if(m[k+'Score']>m[other+'Score'])p.w++;if(m[other+'Score']===0)p.clean++;if(winners.some(t=>t.id===m[k]))cupPlayers.add(id);}}
     }
     for(const id of cupPlayers)ensure(id).cups=1;
     const present=started?new Set(unique([...(Array.isArray(s.attendance)?s.attendance:s.teams.flatMap(t=>t.players)),...eventParticipants])):new Set();
