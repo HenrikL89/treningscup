@@ -27,7 +27,7 @@ const TCStats = (() => {
     const players=new Map();const ensure=id=>{if(!id||typeof id!=='string')return null;if(!players.has(id))players.set(id,{g:0,a:0,k:0,w:0,cups:0,bestMatch:0,hattricks:0,clean:0});return players.get(id);};
     const eventParticipants=new Set(), cupPlayers=new Set();let missing=0;
     for(const m of matches){
-      const goals=new Map(), seen=new Set();const neutral=new Set();for(const k of ['home','away']){const id=m.keepersAtPlay?.[k]?.id;if(id&&activity(m)){neutral.add(id);eventParticipants.add(id);ensure(id);if(m.status==='done'&&m[(k==='home'?'away':'home')+'Score']===0)ensure(id).clean++;}}
+      const goals=new Map(), seen=new Set();const neutral=new Set();for(const k of ['home','away']){const id=m.keepersAtPlay?.[k]?.id;if(id&&m.keepersAtPlay[k].kind!=='internal'&&activity(m)){neutral.add(id);eventParticipants.add(id);ensure(id);if(m.status==='done'&&m[(k==='home'?'away':'home')+'Score']===0)ensure(id).clean++;}}
       for(const e of m.events){if(seen.has(e.id))continue;seen.add(e.id);if(activity(m))unique([e.player,e.assist,e.subIn]).forEach(id=>eventParticipants.add(id));if(!goal(e))continue;
         const p=ensure(e.player),a=ensure(e.assist);if(p){p.g++;goals.set(e.player,(goals.get(e.player)||0)+1);}if(a)a.a++;
       }
