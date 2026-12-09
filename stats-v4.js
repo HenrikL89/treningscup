@@ -44,11 +44,10 @@ const TCStats = (() => {
   }
   function calculate(state,year='',month='',archiveOnly=false){
     const rows=new Map(), ensure=(id,name)=>{if(!id||typeof id!=='string')return null;if(!rows.has(id))rows.set(id,{id,name:name||'Ukjent spiller',g:0,a:0,legacy:0,sessions:0,arenaSessions:0,spondSessions:0,spondInvited:0,spondAccepted:0,k:0,w:0,cups:0,bestMatch:0,bestSession:0,bestAssist:0,hattricks:0,clean:0,history:[]});const p=rows.get(id);if(p.name==='Ukjent spiller'&&name)p.name=name;return p;};
-    const within=d=>(!year||String(d).slice(0,4)===year)&&(!month||String(d).slice(5,7)===month);
+    const within=d=>String(d)>='2026-12-09'&&(!year||String(d).slice(0,4)===year)&&(!month||String(d).slice(5,7)===month);
     const all=sessions(state);state.players.forEach(p=>ensure(p.id,p.name));all.forEach(s=>s.players.forEach(p=>ensure(p.id,p.name)));
     let importedGoals=0,importedAttendance=0,sessionCount=0,games=0,missing=0,completeCups=0;
-    const imported=new Map();for(const s of state.spondAttendance2026||[]){if(!within(s.date)||imported.has(s.date))continue;imported.set(s.date,{players:new Set(unique(s.players)),invited:Array.isArray(s.invited)?new Set(unique(s.invited)):null,basis:s.basis,title:s.title});}
-    const legacySeen=new Set();if((!year||year==='2026')&&!month)for(const p of state.winnerGoals2026||[]){if(legacySeen.has(p.id)||!Number.isSafeInteger(p.goals)||p.goals<0)continue;const r=ensure(p.id,p.name);if(!r)continue;legacySeen.add(p.id);r.g+=p.goals;r.legacy+=p.goals;importedGoals+=p.goals;}
+    const imported=new Map(); // New season: no legacy Spond or Winner imports.
     const arenaDates=new Map(), seen=new Set();for(const s of (archiveOnly?all.slice(1):all)){
       if(!within(s.date))continue;
       const matches=s.matches.filter(m=>{if(seen.has(m.id))return false;seen.add(m.id);return true;});if(!matches.length)continue;
