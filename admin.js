@@ -1,4 +1,4 @@
-/* HSK Arena 4.6.4: UI reflects server permissions. SQL trigger is authoritative. */
+/* HSK Arena 4.7.0: UI reflects server permissions. SQL trigger is authoritative. */
 let accessKnown=false, adminExpires=0, playerFrozen=true, adminSigningIn=false;
 const adminActions=new Set(['balanced-draw','keeper-setup','add-player','edit-player','delete-player','all','none','count','draw','add-missing','rename-team','schedule','delete-schedule','reopen','restart-match','delete-session','new','export','spond','import-backup','share-cup']);
 const gameActions=new Set(['toggle-clock','reset-clock','finish','event','score-edit','remove-event','edit-event']);

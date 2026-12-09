@@ -43,30 +43,38 @@ const TCStats = (() => {
     return {players,present,started,complete,winners,ranks,games:played.length,totalGames:matches.length,goals:played.reduce((n,m)=>n+m.homeScore+m.awayScore,0),missing};
   }
   function calculate(state,year='',month='',archiveOnly=false){
-    const rows=new Map(), ensure=(id,name)=>{if(!id||typeof id!=='string')return null;if(!rows.has(id))rows.set(id,{id,name:name||'Ukjent spiller',g:0,a:0,legacy:0,sessions:0,k:0,w:0,cups:0,bestMatch:0,bestSession:0,bestAssist:0,hattricks:0,clean:0,history:[]});const p=rows.get(id);if(p.name==='Ukjent spiller'&&name)p.name=name;return p;};
+    const rows=new Map(), ensure=(id,name)=>{if(!id||typeof id!=='string')return null;if(!rows.has(id))rows.set(id,{id,name:name||'Ukjent spiller',g:0,a:0,legacy:0,sessions:0,arenaSessions:0,spondSessions:0,spondInvited:0,spondAccepted:0,k:0,w:0,cups:0,bestMatch:0,bestSession:0,bestAssist:0,hattricks:0,clean:0,history:[]});const p=rows.get(id);if(p.name==='Ukjent spiller'&&name)p.name=name;return p;};
     const within=d=>(!year||String(d).slice(0,4)===year)&&(!month||String(d).slice(5,7)===month);
     const all=sessions(state);state.players.forEach(p=>ensure(p.id,p.name));all.forEach(s=>s.players.forEach(p=>ensure(p.id,p.name)));
     let importedGoals=0,importedAttendance=0,sessionCount=0,games=0,missing=0,completeCups=0;
-    const imported=new Map();for(const s of state.spondAttendance2026||[]){if(!within(s.date)||imported.has(s.date))continue;imported.set(s.date,new Set(unique(s.players)));}
+    const imported=new Map();for(const s of state.spondAttendance2026||[]){if(!within(s.date)||imported.has(s.date))continue;imported.set(s.date,{players:new Set(unique(s.players)),invited:Array.isArray(s.invited)?new Set(unique(s.invited)):null,basis:s.basis,title:s.title});}
     const legacySeen=new Set();if((!year||year==='2026')&&!month)for(const p of state.winnerGoals2026||[]){if(legacySeen.has(p.id)||!Number.isSafeInteger(p.goals)||p.goals<0)continue;const r=ensure(p.id,p.name);if(!r)continue;legacySeen.add(p.id);r.g+=p.goals;r.legacy+=p.goals;importedGoals+=p.goals;}
-    for(const [date,ids] of imported){sessionCount++;for(const id of ids){const r=ensure(id);r.sessions++;importedAttendance++;r.history.push({date,name:'Spond – historisk oppmøte',g:null,a:null,k:null,w:null,attended:true,source:'Spond'});}}
-    const seen=new Set();for(const s of (archiveOnly?all.slice(1):all)){
+    const arenaDates=new Map(), seen=new Set();for(const s of (archiveOnly?all.slice(1):all)){
       if(!within(s.date))continue;
       const matches=s.matches.filter(m=>{if(seen.has(m.id))return false;seen.add(m.id);return true;});if(!matches.length)continue;
       const inf=sessionInfo({...s,matches});if(!inf.started)continue;
       games+=inf.games;missing+=inf.missing;if(inf.complete)completeCups++;
-      const overlap=imported.has(s.date);if(!overlap)sessionCount++;
-      for(const [id,sp] of inf.players){const p=ensure(id),attended=overlap?imported.get(s.date).has(id):inf.present.has(id);if(!overlap&&attended)p.sessions++;
+      if(!arenaDates.has(s.date))arenaDates.set(s.date,new Set());
+      for(const id of inf.present)arenaDates.get(s.date).add(id);
+      for(const [id,sp] of inf.players){const p=ensure(id),attended=inf.present.has(id);
         for(const k of ['g','a','k','w','cups','hattricks','clean'])p[k]+=sp[k];
         p.bestMatch=Math.max(p.bestMatch,sp.bestMatch);if(inf.complete||s!==all[0]){p.bestSession=Math.max(p.bestSession,sp.g);p.bestAssist=Math.max(p.bestAssist,sp.a);}
         p.history.push({date:s.date,name:s.name,g:sp.g,a:sp.a,k:sp.k,w:sp.w,cups:sp.cups,attended,source:'Treningscup'});
       }
     }
-    const list=[...rows.values()].map(p=>({...p,total:p.g+p.a,gAvg:p.sessions?p.g/p.sessions:null,aAvg:p.sessions?p.a/p.sessions:null,rate:p.k?100*p.w/p.k:null,history:p.history.sort((a,b)=>b.date.localeCompare(a.date))}));
-    return {list,g:list.reduce((n,p)=>n+p.g,0),a:list.reduce((n,p)=>n+p.a,0),games,sessionCount,importedGoals,importedSessions:imported.size,importedAttendance,missing,completeCups};
+    for(const [date,ids] of arenaDates){sessionCount++;for(const id of ids){const p=ensure(id);p.sessions++;p.arenaSessions++;}}
+    let importedSessions=0;
+    for(const [date,record] of imported){
+      if(record.invited)for(const id of record.invited){const p=ensure(id);p.spondInvited++;if(record.players.has(id))p.spondAccepted++;}
+      if(arenaDates.has(date))continue;
+      sessionCount++;importedSessions++;
+      for(const id of record.players){const p=ensure(id);p.sessions++;p.spondSessions++;importedAttendance++;p.history.push({date,name:record.basis==='recorded'?'Spond – registrert oppmøte':'Spond – påmeldt',g:null,a:null,k:null,w:null,attended:true,source:'Spond'});}
+    }
+    const list=[...rows.values()].map(p=>({...p,total:p.g+p.a,gAvg:p.arenaSessions?(p.g-p.legacy)/p.arenaSessions:null,aAvg:p.arenaSessions?p.a/p.arenaSessions:null,rate:p.k?100*p.w/p.k:null,history:p.history.sort((a,b)=>b.date.localeCompare(a.date))}));
+    return {list,g:list.reduce((n,p)=>n+p.g,0),a:list.reduce((n,p)=>n+p.a,0),games,sessionCount,importedGoals,importedSessions,importedAttendance,missing,completeCups};
   }
   function balance(players, count, history, random=Math.random){
-    const map=new Map(history.map(p=>[p.id,p]));const rated=players.map(id=>{const p=map.get(id);return {id,r:((p?.total||0)+2)/((p?.sessions||0)+2),tie:random()};}).sort((a,b)=>b.r-a.r||a.tie-b.tie);
+    const map=new Map(history.map(p=>[p.id,p]));const rated=players.map(id=>{const p=map.get(id);return {id,r:((p?.total||0)-(p?.legacy||0)+2)/((p?.arenaSessions||0)+2),tie:random()};}).sort((a,b)=>b.r-a.r||a.tie-b.tie);
     const bins=Array.from({length:count},(_,id)=>({id,players:[],sum:0,tie:random()}));
     for(const p of rated){const b=[...bins].sort((a,b)=>a.players.length-b.players.length||a.sum-b.sum||a.tie-b.tie)[0];b.players.push(p.id);b.sum+=p.r;}
     return bins;
